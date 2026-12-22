@@ -9,6 +9,11 @@ def connect():
     return psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=5)
 
 
+def feature_records(features):
+    """Сохранить точные значения модели и представить пропуски как JSON null."""
+    return features.astype(object).where(features.notna(), None).to_dict(orient="records")
+
+
 def save_predictions(features, probabilities, threshold, version, batch_id=None):
     rows = []
     for values, probability in zip(features, probabilities, strict=True):

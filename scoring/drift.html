@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дрейф признаков кредитного скоринга</title>
+<style>
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+:root { --ink: #17191d; --blue: #133acc; --red: #a5341c; --muted: #555d69; --line: #c9cdd0; --serif: Georgia, "Times New Roman", serif }
+body { margin: 0; background: #fcfcfa; color: var(--ink); font: 16px/1.45 Arial, sans-serif }
+main { width: min(94%, 1260px); margin: 28px auto 60px }
+header, .tools, .summary, .legend, .summary div, .info { display: flex; align-items: center }
+header, .tools { justify-content: space-between; gap: 20px; flex-wrap: wrap }
+header { padding-bottom: 20px }
+h1, h2, p { margin: 0 }
+h1, h2 { font: bold clamp(36px, 5vw, 68px)/1.08 var(--serif); letter-spacing: -.035em }
+h2 { font-size: clamp(26px, 2.4vw, 34px) }
+header span { font: bold 18px var(--serif) }
+.summary { border-block: 1px solid var(--ink); padding: 22px 0; gap: 30px }
+.summary div { flex-direction: column; align-items: start; border-right: 1px solid var(--line); padding-right: 32px; white-space: nowrap }
+.summary b { font-size: 12px; letter-spacing: .12em; text-transform: uppercase }
+.summary strong { font: 56px/1.15 var(--serif); color: var(--blue); font-variant-numeric: lining-nums }
+.summary p + p { margin-top: 6px }
+.tools { margin: 32px 0 12px }
+.controls { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; font-size: 15px }
+button, input { font: inherit; color: inherit; accent-color: var(--blue) }
+input[type=search] { width: 265px; padding: 8px 10px; border: 1px solid #939aa5; border-radius: 0 }
+input[type=checkbox] { margin: 0 7px 0 0; width: 16px; height: 16px; vertical-align: -2px }
+button, summary, label { cursor: pointer }
+button { border: 0; background: transparent; padding: 0; text-decoration: underline; text-underline-offset: 4px }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px }
+.legend { gap: 16px; margin-bottom: 15px; flex-wrap: wrap }
+.legend, footer, .caption, .info small { color: var(--muted); font-size: 14px }
+.legend span { white-space: nowrap }
+.legend span:first-child { margin-right: auto; white-space: normal }
+.legend i { display: inline-block; width: 12px; height: 12px; margin-right: 6px }
+.ref { background: #9299a3 }
+.cur { background: var(--blue) }
+.grid { display: grid; grid-template-columns: minmax(0, 3fr) 1fr 1fr 1.4fr .95fr 1fr; gap: 18px; align-items: center; padding: 12px 0; text-align: right }
+.grid > :first-child { text-align: left }
+.caption { border-block: 1px solid #656c76; font-weight: bold; padding-block: 10px }
+.caption > :first-child { padding-left: 26px }
+.caption > :nth-child(4) { text-align: center }
+details { border-bottom: 1px solid var(--line) }
+summary { list-style: none }
+summary::-webkit-details-marker { display: none }
+summary:hover, details[open] { background: #f1f4fb }
+.name { padding-left: 26px; position: relative; font-weight: 600 }
+.name::before { content: "+"; position: absolute; left: 3px; top: -3px; color: var(--blue); font: 22px/1.25 Arial }
+details[open] .name::before { content: "−" }
+code { display: block; font: 14px/1.4 Consolas, monospace; color: var(--muted); margin-top: 2px }
+.value, .test { font-variant-numeric: tabular-nums; white-space: nowrap }
+.value small, .test small { display: none }
+.current { color: var(--blue) }
+.state { font-size: 15px; font-weight: 600; color: #22623f }
+.changed { color: var(--red) }
+.chart { display: flex; gap: 2px; height: 42px; align-items: end; border-bottom: 1px solid #9fa4ad }
+.pair { flex: 1; display: flex; align-items: end; height: 100% }
+.pair i { flex: 1 }
+.pair:hover { background: #d3ddff }
+.info { gap: 28px; padding: 2px 26px 20px; align-items: start }
+.explanation { flex: 1 }
+.info p + p, .info small { margin-top: 7px }
+.info small { display: block }
+.info aside { width: 34%; min-width: 290px }
+.info .chart { height: 94px }
+.info aside p { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; margin-top: 7px }
+footer { margin-top: 25px; max-width: 95ch }
+footer h2 { color: var(--ink); font-size: 26px; margin-bottom: 12px }
+footer p + p { margin-top: 10px }
+#empty { padding: 26px 0 }
+@media (max-width: 1100px) {
+  .grid { grid-template-columns: minmax(0, 2.5fr) 1fr 1fr 1fr 1fr; gap: 10px }
+  .grid > :nth-child(4) { display: none }
+  .summary { gap: 20px }
+  .summary div { padding-right: 20px }
+  .tools { gap: 12px }
+}
+@media (max-width: 790px) {
+  main { width: 92%; margin-top: 18px }
+  header { gap: 8px }
+  header span { font-size: 16px }
+  .summary, .info { flex-direction: column; align-items: stretch }
+  .summary div { border: 0; flex-direction: row-reverse; align-items: center; justify-content: start; gap: 16px; white-space: normal }
+  .summary strong { font-size: 35px; white-space: nowrap }
+  .summary { padding: 14px 0; gap: 10px }
+  .controls { gap: 14px; width: 100%; justify-content: space-between }
+  input[type=search] { width: 100%; font-size: 16px }
+  .legend { gap: 8px 18px }
+  .caption { display: none }
+  .grid { grid-template-columns: 1fr 1fr 1fr; text-align: left; gap: 10px 6px; font-size: 15px }
+  .name { grid-column: span 2 }
+  .state { grid-row: 1; grid-column: 3; text-align: right; align-self: start }
+  .value small, .test small { display: block; color: var(--muted) }
+  .info { padding: 8px 6px 18px; font-size: 15px; gap: 16px }
+  .info aside { width: 100%; min-width: 0 }
+  .test { text-align: right }
+  code { font-size: 13px; overflow-wrap: anywhere }
+  details:first-of-type { border-top: 1px solid var(--line) }
+}
+@media print {
+  main { width: 100%; margin: 0 }
+  .controls { display: none }
+  details { break-inside: avoid }
+  .chart, .legend { print-color-adjust: exact }
+}
+</style>
+</head>
+<body>
+{% macro histogram(row) %}
+<span class="chart" aria-label="Распределение значений по одинаковым интервалам">
+  {% for ref, cur, label in row.bars %}
+  <span class="pair" title="{{ label }}"><i class="ref" style="height:{{ ref }}%"></i><i class="cur" style="height:{{ cur }}%"></i></span>
+  {% endfor %}
+</span>
+{% endmacro %}
+<main>
+<header>
+  <h1>Дрейф признаков</h1>
+  <span>Кредитный скоринг · {{ "Исходная модель" if result.model_version == "original" else "Обновлённая модель" }}</span>
+</header>
+<section class="summary">
+  <div><b>Признаки с дрейфом</b><strong>{{ result.drift|length }} из {{ rows|length }}</strong></div>
+  <article>
+    <p>Сравнили распределения признаков в двух выборках. В эталоне <b>{{ number(reference_size, 0) }}</b> заявок из обучения, в проверяемой выборке <b>{{ number(result.rows, 0) }}</b> заявок.</p>
+    <p>Дрейф означает, что распределение признака изменилось. Качество модели проверяем отдельно по известным исходам.
+    {% if result.roc_auc is defined %}
+      ROC-AUC на {{ number(result.labeled, 0) }} размеченных заявках равен <b>{{ number(result.roc_auc, 4) }}</b>, контрольное значение {{ number(result.reference_auc, 4) }}.
+    {% else %}
+      Для расчёта ROC-AUC нужны известные исходы обоих классов.
+    {% endif %}</p>
+  </article>
+</section>
+<section class="tools">
+  <h2>Сравнение выборок</h2>
+  <div class="controls">
+    <input id="query" type="search" aria-label="Поиск по названию или коду" placeholder="Поиск по названию или коду">
+    <label><input id="changed" type="checkbox">Только с дрейфом</label>
+    <button id="expand">Раскрыть все</button>
+  </div>
+</section>
+<div class="legend">
+  <span>Нажмите на признак, чтобы увидеть расчёт на примере заявки № 101.</span>
+  <span><i class="ref"></i>Эталон</span><span><i class="cur"></i>Проверка</span>
+</div>
+<div class="grid caption">
+  <span>Признак и код модели</span><span>Среднее<br>в эталоне</span><span>Среднее<br>в проверке</span>
+  <span>Распределения</span><span>p-значение</span><span>Дрейф</span>
+</div>
+{% for row in rows %}
+<details id="{{ row.key }}" data-drift="{{ 1 if row.changed else 0 }}">
+  <summary class="grid">
+    <span class="name">{{ row.title }} <code>{{ row.key }}</code></span>
+    <span class="value"><small>Эталон</small>{{ row.reference }}</span>
+    <span class="value current"><small>Проверка</small>{{ row.current }}</span>
+    {{ histogram(row) }}
+    <span class="test"><small>p-значение</small>{{ row.p_value }}</span>
+    <span class="state {{ 'changed' if row.changed else '' }}">{{ "Выявлен" if row.changed else "Не выявлен" }}</span>
+  </summary>
+  <div class="info">
+    <div class="explanation">
+      <p>{{ row.description }}</p>
+      <p><b>Пример.</b> {{ row.example }}</p>
+      <small>Заявка № 101 содержит четыре операции за 19, 10, 5 и 1 день до обращения за кредитом.</small>
+    </div>
+    <aside>
+      {{ histogram(row) }}
+      <p><span>{{ row.minimum }}</span><span>{{ row.maximum }}</span></p>
+      <small>Самый высокий столбец соответствует {{ row.peak }} заявок.</small>
+      <p><span>Медиана в эталоне</span><b>{{ row.medians[0] }}</b></p>
+      <p><span>Медиана в проверке</span><b>{{ row.medians[1] }}</b></p>
+      <p><span>Пропуски в эталоне и проверке</span><span>{{ row.missing[0] }} и {{ row.missing[1] }}</span></p>
+    </aside>
+  </div>
+</details>
+{% endfor %}
+<p id="empty" role="status" hidden>По вашему запросу признаков нет. Попробуйте другое название или снимите фильтр.</p>
+<footer>
+  <h2>Как читать отчёт</h2>
+  <p>Сначала рассчитываем признаки по истории каждой заявки. Повторяющиеся номера операций внутри заявки учитываем один раз. В столбцах со средними каждая заявка имеет одинаковый вес. Например, среднее число операций за неделю может быть дробным, хотя у каждого клиента число операций целое.</p>
+  <p>Долю считаем от всех операций в доступной истории заявки. Для статистик сумм пропускаем нулевые и отрицательные значения, для интервалов пропускаем отрицательные. Верхние границы заданы при обучении модели.</p>
+  <p>По горизонтали значения растут слева направо. Высота столбца показывает долю заявок в интервале среди заявок с известным значением. У обеих выборок одна шкала в пределах каждого признака. Наведите указатель на пару столбцов, чтобы увидеть интервал и доли.</p>
+  <p>Evidently сравнивает распределения по двувыборочному критерию Колмогорова и Смирнова. Если p-значение меньше {{ number(threshold) }}, отмечаем дрейф. Сравнение учитывает всё распределение. На больших выборках заметны даже небольшие сдвиги. Для дискретных признаков и при проверке нескольких гипотез результат требует дополнительной проверки.</p>
+</footer>
+</main>
+<script>
+const rows = Array.from(document.querySelectorAll("details"));
+const search = document.getElementById("query");
+const changed = document.getElementById("changed");
+const expand = document.getElementById("expand");
+function updateButton() {
+  const visible = rows.filter(row => !row.hidden);
+  expand.disabled = visible.length === 0;
+  expand.textContent = visible.length && visible.every(row => row.open) ? "Свернуть все" : "Раскрыть все";
+  document.getElementById("empty").hidden = visible.length > 0;
+}
+function filterRows() {
+  const query = search.value.toLowerCase().trim().replaceAll("_", " ");
+  for (const row of rows) {
+    const name = row.querySelector(".name").textContent.toLowerCase().replaceAll("_", " ");
+    row.hidden = !name.includes(query) || (changed.checked && row.dataset.drift === "0");
+  }
+  updateButton();
+}
+search.oninput = changed.onchange = filterRows;
+expand.onclick = () => {
+  const visible = rows.filter(row => !row.hidden);
+  const open = visible.some(row => !row.open);
+  for (const row of visible) row.open = open;
+};
+for (const row of rows) row.ontoggle = updateButton;
+const linked = document.getElementById(location.hash.slice(1));
+if (linked?.tagName === "DETAILS") linked.open = true;
+filterRows();
+</script>
+</body>
+</html>

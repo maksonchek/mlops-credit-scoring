@@ -18,7 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from scoring import storage
 from scoring.features import calculate_features
 from scoring.model import load_model, score
-from scoring.monitor import build_report
+from scoring.monitor import REPORT_PATH, build_report
 
 VERSION = os.getenv("MODEL_VERSION", "original")
 REQUESTS = Counter("scoring_requests", "Запросы к /predict", ["status"])
@@ -124,7 +124,7 @@ def preview_example():
 @app.post("/predict")
 def predict(application: Application):
     result, features = calculate_risk(application)
-    records = json.loads(features.to_json(orient="records"))
+    records = storage.feature_records(features)
     prediction_id = storage.save_predictions(records, [result["default_probability"]], result["threshold"], VERSION)[0]
     return {"prediction_id": prediction_id, **result}
 
@@ -157,6 +157,6 @@ def monitor(batch_id: UUID | None = None):
 
 @app.get("/report")
 def last_report():
-    if not Path("/tmp/drift.html").exists():
+    if not REPORT_PATH.exists():
         raise HTTPException(404, "Сначала выполните POST /monitor")
-    return FileResponse("/tmp/drift.html", media_type="text/html")
+    return FileResponse(REPORT_PATH, media_type="text/html", headers={"Cache-Control": "no-store"})

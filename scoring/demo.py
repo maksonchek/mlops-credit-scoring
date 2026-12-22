@@ -41,7 +41,7 @@ def replay(shift):
         print("Искусственное смещение доли ночных операций на 0,4")
     probabilities = score(model, data)
     batch_id = uuid4()
-    records = json.loads(data.to_json(orient="records"))
+    records = storage.feature_records(data)
     ids = storage.save_predictions(records, probabilities, context["threshold"], version, batch_id)
     print("Сохранено прогнозов", len(ids), "Пакет", batch_id)
 
@@ -50,7 +50,11 @@ def replay(shift):
             for prediction_id, label in zip(ids, labels, strict=True):
                 stream.write_row((prediction_id, label))
     report = post(f"/monitor?batch_id={batch_id}")
-    print(json.dumps(report, indent=2))
+    print("Признаки с дрейфом", len(report["drift"]), "из", len(report["feature_labels"]))
+    for key in report["drift"]:
+        print(f'{report["feature_labels"][key]} ({key})')
+    print(json.dumps({key: value for key, value in report.items() if key not in {"drift", "feature_labels"}}, indent=2))
+    print("Распределения и примеры расчёта на http://127.0.0.1:8000/report")
     if shift:
         assert "night_share" in report["drift"]
     else:
