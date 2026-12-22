@@ -1,0 +1,7 @@
+[core]
+    no_scm = true
+    remote = archive
+[cache]
+    dir = /storage/cache
+['remote "archive"']
+    url = /archive

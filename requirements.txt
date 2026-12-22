@@ -1,0 +1,15 @@
+catboost==1.2.8
+pandas==2.2.3
+numpy==1.26.4
+pyarrow==18.1.0
+scikit-learn==1.6.1
+fastapi==0.115.12
+uvicorn==0.34.3
+pydantic==2.11.7
+psycopg[binary]==3.2.9
+prometheus-client==0.22.1
+dvc==3.63.0
+mlflow==2.22.2
+evidently==0.6.7
+pytest==8.4.1
+httpx==0.28.1

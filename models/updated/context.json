@@ -1,0 +1,51 @@
+{
+  "features": [
+    "gap_median",
+    "amount_median",
+    "share_90",
+    "gap_mean",
+    "share_operation_type_2",
+    "night_share",
+    "amount_std",
+    "share_30",
+    "share_currency_2",
+    "share_mcc_9",
+    "share_day_of_week_6",
+    "share_mcc_2",
+    "n_7",
+    "share_mcc_4",
+    "mcc_unique"
+  ],
+  "clip_limits": {
+    "amnt": 0.7076826554287741,
+    "hour_diff": 911.0
+  },
+  "feature_labels": {
+    "gap_median": "Медианный интервал",
+    "amount_median": "Медианная сумма",
+    "share_90": "Доля операций за 90 дней",
+    "gap_mean": "Средний интервал",
+    "share_operation_type_2": "Тип операции: доля кода 2",
+    "night_share": "Доля ночных операций",
+    "amount_std": "Разброс сумм",
+    "share_30": "Доля операций за 30 дней",
+    "share_currency_2": "Валюта: доля кода 2",
+    "share_mcc_9": "MCC: доля кода 9",
+    "share_day_of_week_6": "День недели: доля кода 6",
+    "share_mcc_2": "MCC: доля кода 2",
+    "n_7": "Операций за 7 дней",
+    "share_mcc_4": "MCC: доля кода 4",
+    "mcc_unique": "Различных MCC"
+  },
+  "threshold": 0.0645080547833856,
+  "params": {
+    "iterations": 300,
+    "learning_rate": 0.04,
+    "depth": 5,
+    "l2_leaf_reg": 3.2,
+    "thread_count": 4,
+    "random_seed": 2026,
+    "allow_writing_files": false
+  },
+  "development_size": 80000
+}

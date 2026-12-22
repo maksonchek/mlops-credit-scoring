@@ -1,0 +1,13 @@
+__pycache__/
+.pytest_cache/
+.venv/
+.env
+data/*
+!data/raw.dvc
+output/
+.local/
+mlruns/
+catboost_info/
+*.log
+*.tmp
+.DS_Store

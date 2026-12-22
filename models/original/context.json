@@ -1,0 +1,154 @@
+{
+  "source": "https://huggingface.co/datasets/pytorch-lifestream/alfa-scoring-trx",
+  "seed": 2026,
+  "shards": [
+    "part_000_0_to_23646.parquet",
+    "part_010_224284_to_245233.parquet",
+    "part_020_434479_to_455958.parquet",
+    "part_030_635005_to_654605.parquet",
+    "part_040_823300_to_841218.parquet",
+    "part_049_987314_to_1003050.parquet"
+  ],
+  "apps_per_shard": 5000,
+  "features": [
+    "gap_median",
+    "amount_median",
+    "share_90",
+    "gap_mean",
+    "share_operation_type_2",
+    "night_share",
+    "amount_std",
+    "share_30",
+    "share_currency_2",
+    "share_mcc_9",
+    "share_day_of_week_6",
+    "share_mcc_2",
+    "n_7",
+    "share_mcc_4",
+    "mcc_unique"
+  ],
+  "feature_labels": {
+    "gap_median": "Медианный интервал",
+    "amount_median": "Медианная сумма",
+    "share_90": "Доля операций за 90 дней",
+    "gap_mean": "Средний интервал",
+    "share_operation_type_2": "Тип операции: доля кода 2",
+    "night_share": "Доля ночных операций",
+    "amount_std": "Разброс сумм",
+    "share_30": "Доля операций за 30 дней",
+    "share_currency_2": "Валюта: доля кода 2",
+    "share_mcc_9": "MCC: доля кода 9",
+    "share_day_of_week_6": "День недели: доля кода 6",
+    "share_mcc_2": "MCC: доля кода 2",
+    "n_7": "Операций за 7 дней",
+    "share_mcc_4": "MCC: доля кода 4",
+    "mcc_unique": "Различных MCC"
+  },
+  "category_levels": {
+    "mcc": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      9,
+      10,
+      8,
+      6,
+      14,
+      20
+    ],
+    "operation_type": [
+      2,
+      1,
+      3,
+      4,
+      5,
+      8,
+      7,
+      9
+    ],
+    "income_flag": [
+      1,
+      2,
+      3
+    ],
+    "ecommerce_flag": [
+      1,
+      2,
+      3
+    ],
+    "currency": [
+      1,
+      2,
+      3,
+      11
+    ],
+    "day_of_week": [
+      1,
+      3,
+      2,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "product_levels": [
+    1,
+    2,
+    0,
+    3,
+    4
+  ],
+  "clip_limits": {
+    "amnt": 0.7076826554287741,
+    "hour_diff": 911.0
+  },
+  "windows": [
+    7,
+    30,
+    90
+  ],
+  "threshold": 0.04240979038753848,
+  "variant": "CatBoost настроенный",
+  "oversample": false,
+  "params": {
+    "iterations": 300,
+    "depth": 5,
+    "learning_rate": 0.03801223827931285,
+    "l2_leaf_reg": 3.2226266621741306,
+    "loss_function": "Logloss",
+    "random_seed": 2026,
+    "task_type": "GPU",
+    "devices": "0",
+    "thread_count": 4,
+    "gpu_ram_part": 0.65,
+    "allow_writing_files": false,
+    "verbose": false
+  },
+  "development_size": 25000,
+  "test_size": 5000,
+  "cv": {
+    "AUC": 0.698949063306767,
+    "Разброс_AUC": 0.022831741059013127,
+    "Gini": 0.397898126613534,
+    "AP": 0.07137598789453611,
+    "LogLoss": 0.1309312138992862,
+    "Brier": 0.029565695560995742
+  },
+  "test": {
+    "ROC-AUC": 0.6954626952581543,
+    "Gini": 0.3909253905163086,
+    "PR-AUC (AP)": 0.05344324002315154,
+    "LogLoss": 0.10135174406853671,
+    "Brier": 0.02149242434870597
+  },
+  "libraries": {
+    "catboost": "1.2.2",
+    "scikit-learn": "1.7.2",
+    "pandas": "2.2.2",
+    "numpy": "1.26.4"
+  }
+}

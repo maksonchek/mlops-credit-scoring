@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кредитный скоринг | Alfa-Battle</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#162338;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1060px;margin:auto;padding:36px 22px}nav,header,section,.row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+header,.row{justify-content:space-between}header{padding-bottom:22px;border-bottom:1px solid #d6dfe7}a{color:#006755}
+h1{font-size:clamp(30px,5vw,46px);margin:32px 0 0;letter-spacing:-.04em}h2{font-size:21px;margin:0 0 14px}
+p{margin:8px 0 20px;color:#516275}section{align-items:stretch}article{flex:1 1 350px;background:white;border-radius:16px;padding:24px;border:1px solid #dee4eb;min-width:0}
+textarea{width:100%;height:278px;padding:12px;border:1px solid #d6dfe7;border-radius:9px;background:#f8fafc;color:#163754;font:14px/1.5 monospace}
+button,select{margin-top:14px;padding:10px 14px;background:#006755;color:white;border:0;border-radius:8px;cursor:pointer;font:inherit}
+select{background:#edf1f5;color:inherit}button:disabled{opacity:.5;cursor:default}
+strong{font-size:46px;color:#006755}code{color:#506077;overflow-wrap:anywhere}#notice{color:#7d421d}#version{color:#006755}
+</style>
+<main>
+<header><b>Alfa-Battle &nbsp; / &nbsp; CatBoost</b><nav><a href="/docs">API</a><a href="http://127.0.0.1:5000">MLflow</a><a href="http://127.0.0.1:3000">Grafana</a><a href="/report">Evidently</a></nav></header>
+<h1>Кредитный скоринг</h1>
+<p>Модель оценивает риск дефолта по истории операций. В примере используются условные данные.</p>
+<section>
+<article><h2>История операций</h2>
+<textarea id="payload" aria-label="Заявка в JSON" spellcheck="false"></textarea>
+<div class="row"><button id="submit">Получить прогноз</button><button id="reset">Вернуть пример</button></div></article>
+<article><div class="row"><h2>Оценка риска</h2><b id="version"></b></div>
+<strong id="risk">...</strong><p id="decision">Отправьте заявку, чтобы сравнить оценку с порогом.</p>
+<code id="identifier"></code>
+<h2 style="margin-top:26px">Фактический исход</h2>
+<select id="label" aria-label="Исход"><option value="0">Без дефолта</option><option value="1">Дефолт</option></select>
+<button id="feedback" disabled>Сохранить</button>
+<p id="notice" role="status"></p></article>
+</section>
+<p>Полный отчёт Evidently появится после запуска проверки данных. В учебном примере класс риска не определяет решение о выдаче кредита.</p>
+</main>
+<script>
+const el = id => document.getElementById(id);
+let predictionId;
+const percent = n => (100*n).toFixed(3).replace(".",",")+" %";
+async function request(path, data) {
+  const options = data === undefined ? {} : {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data)};
+  const response = await fetch(path, options);
+  if (!response.ok) throw Error("Ошибка " + response.status + ". Проверьте поля и доступность сервиса.");
+  return response.json();
+}
+async function loadExample(){
+  el("payload").value = JSON.stringify(await request("/example"), null, 2);
+  el("version").textContent = (await request("/ready")).model_version;
+}
+el("reset").onclick = loadExample;
+el("submit").onclick = async () => {
+  el("notice").textContent = "";
+  el("feedback").disabled = true;
+  try {
+    const result = await request("/predict", JSON.parse(el("payload").value));
+    predictionId = result.prediction_id;
+    el("version").textContent = result.model_version;
+    el("risk").textContent = percent(result.default_probability);
+    el("decision").textContent = "Порог " + percent(result.threshold) + ". Класс риска " + result.risk_class + ".";
+    el("identifier").textContent = predictionId;
+    el("feedback").disabled = false;
+  } catch (error) {el("notice").textContent = error.message}
+};
+el("feedback").onclick = async () => {
+  try {
+    await request("/feedback", {prediction_id:predictionId, defaulted:Number(el("label").value)});
+    el("feedback").disabled = true;
+    el("notice").textContent = "Исход сохранён.";
+  } catch (error) {el("notice").textContent = error.message}
+};
+loadExample();
+</script>
+</html>

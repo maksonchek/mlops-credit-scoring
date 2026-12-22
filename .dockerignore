@@ -1,0 +1,8 @@
+*
+!requirements.txt
+!requirements.lock
+!scoring
+!models
+!examples
+!tests
+**/__pycache__

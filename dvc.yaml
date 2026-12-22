@@ -1,0 +1,24 @@
+stages:
+  split:
+    cmd: python -m pipeline.split
+    deps: [data/raw, pipeline/split.py, models/original/context.json, scoring/model.py]
+    params: [seed]
+    outs: [data/applications.csv]
+  features:
+    cmd: python -m pipeline.prepare
+    deps: [data/applications.csv, data/raw, pipeline/prepare.py, scoring/features.py, scoring/model.py, models/original/context.json]
+    outs: [data/features.parquet]
+  train:
+    cmd: python -m pipeline.train
+    deps: [data/features.parquet, data/applications.csv, pipeline/train.py, scoring/quality.py, scoring/model.py,
+           models/original/model.cbm, models/original/context.json, sources.sha256, requirements.txt, requirements.lock]
+    params: [seed, train]
+    outs: [output/candidate]
+  evaluate:
+    cmd: python -m pipeline.evaluate
+    deps: [output/candidate, models/original/model.cbm, models/original/context.json, data/features.parquet,
+           data/applications.csv, pipeline/evaluate.py, scoring/model.py, scoring/quality.py]
+    metrics:
+      - output/metrics.json:
+          cache: false
+    outs: [output/comparison.csv]

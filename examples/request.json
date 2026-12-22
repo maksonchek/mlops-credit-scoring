@@ -1,0 +1,50 @@
+{
+  "app_id": 101,
+  "product": 1,
+  "transactions": [
+    {
+      "transaction_number": 1,
+      "amnt": 0.11,
+      "hour_diff": 36,
+      "days_before": 19,
+      "hour": 14,
+      "mcc": 2,
+      "operation_type": 2,
+      "currency": 1,
+      "day_of_week": 3
+    },
+    {
+      "transaction_number": 2,
+      "amnt": 0.29,
+      "hour_diff": 5,
+      "days_before": 10,
+      "hour": 19,
+      "mcc": 4,
+      "operation_type": 1,
+      "currency": 1,
+      "day_of_week": 5
+    },
+    {
+      "transaction_number": 3,
+      "amnt": 0.19,
+      "hour_diff": 32,
+      "days_before": 5,
+      "hour": 3,
+      "mcc": 9,
+      "operation_type": 2,
+      "currency": 2,
+      "day_of_week": 6
+    },
+    {
+      "transaction_number": 4,
+      "amnt": 0.05,
+      "hour_diff": 12,
+      "days_before": 1,
+      "hour": 15,
+      "mcc": 2,
+      "operation_type": 1,
+      "currency": 1,
+      "day_of_week": 3
+    }
+  ]
+}
