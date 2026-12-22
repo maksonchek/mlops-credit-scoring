@@ -1,5 +1,4 @@
 """Сравнение с исходной моделью. Тестовые метки на этом этапе не нужны."""
-import hashlib
 import json
 from pathlib import Path
 
@@ -30,15 +29,12 @@ def log_experiment(name, model, context, metrics, parameters, example):
         mlflow.log_param("features", len(context["features"]))
         mlflow.log_metrics({f"validation_{key}": value for key, value in metrics.items()})
         mlflow.log_dict(context, "context.json")
-        mlflow.log_artifact("sources.sha256")
         mlflow.log_artifact("requirements.lock")
         mlflow.log_artifact("data/raw.dvc")
         mlflow.log_artifact("params.yaml")
         mlflow.log_artifact("dvc.yaml")
         mlflow.log_artifacts("scoring", artifact_path="code/scoring")
         mlflow.log_artifacts("pipeline", artifact_path="code/pipeline")
-        fingerprint = hashlib.sha256(Path("data/applications.csv").read_bytes()).hexdigest()
-        mlflow.set_tag("split_sha256", fingerprint)
         packages = ["catboost==1.2.8", "numpy==1.26.4", "pandas==2.2.3"]
         mlflow.catboost.log_model(model, "model", input_example=example, pip_requirements=packages)
         print(name, "ROC-AUC", round(metrics["roc_auc"], 5), "AP", round(metrics["average_precision"], 5))

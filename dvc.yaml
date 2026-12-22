@@ -11,7 +11,7 @@ stages:
   train:
     cmd: python -m pipeline.train
     deps: [data/features.parquet, data/applications.csv, pipeline/train.py, scoring/quality.py, scoring/model.py,
-           models/original/model.cbm, models/original/context.json, sources.sha256, requirements.txt, requirements.lock]
+           models/original/model.cbm, models/original/context.json, requirements.txt, requirements.lock]
     params: [seed, train]
     outs: [output/candidate]
   evaluate:

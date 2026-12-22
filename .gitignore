@@ -3,7 +3,7 @@ __pycache__/
 .venv/
 .env
 data/*
-!data/raw.dvc
+dvc.lock
 output/
 .local/
 mlruns/

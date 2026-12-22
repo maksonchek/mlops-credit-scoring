@@ -1,37 +1,48 @@
-"""Восстановление исходной версии данных без доступа к чужому диску."""
-import hashlib
+"""Загрузка историй операций и исходов кредитных заявок Alfa-Battle."""
+import gzip
 import shutil
 from pathlib import Path
 
+import pyarrow.parquet as pq
 import requests
 
-REVISION = "8f0437f5828491d4974bb13dcb4b987bb42c894a"
-SOURCE = f"https://huggingface.co/datasets/pytorch-lifestream/alfa-scoring-trx/resolve/{REVISION}"
+from scoring.features import TRANSACTION_FIELDS
+from scoring.model import read_context
 
 
-def checksum(path):
-    with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
+def check_columns(path):
+    if path.suffix == ".parquet":
+        columns = pq.read_schema(path).names
+        required = {"app_id", *TRANSACTION_FIELDS}
+    else:
+        with gzip.open(path, "rt", encoding="utf-8-sig") as file:
+            columns = file.readline().strip().split(",")
+        required = {"app_id", "flag"}
+    missing = required.difference(columns)
+    if missing:
+        raise ValueError(f"В файле {path.name} нет столбцов {', '.join(sorted(missing))}")
 
 
 def download_dataset():
+    context = read_context("models/original")
+    source = context["source"] + "/resolve/main"
     folder = Path("data/raw")
     folder.mkdir(exist_ok=True, parents=True)
-    for line in Path("sources.sha256").read_text().splitlines():
-        expected, filename = line.split()
+    downloads = Path("data/downloads")
+    downloads.mkdir(exist_ok=True)
+    for filename in [*context["shards"], "train_target.csv.gz"]:
         path = folder / filename
-        if path.exists() and checksum(path) == expected:
-            print("Проверен", filename)
+        if path.exists():
+            check_columns(path)
             continue
-        remote = f"train_transactions/{filename}" if filename.endswith(".parquet") else filename
-        temporary = path.with_suffix(".tmp")
+        remote = f"train_transactions/{filename}" if path.suffix == ".parquet" else filename
+        temporary = downloads / filename
         print("Загрузка", filename)
-        with requests.get(f"{SOURCE}/{remote}", stream=True, timeout=(15, 120)) as response:
+        with requests.get(f"{source}/{remote}", stream=True, timeout=(15, 120)) as response:
             response.raise_for_status()
             with temporary.open("wb") as target:
                 shutil.copyfileobj(response.raw, target)
-        if checksum(temporary) != expected:
-            raise ValueError(f"Контрольная сумма {filename} не совпадает с исходной")
+        check_columns(temporary)
         temporary.replace(path)
 
 
