@@ -11,6 +11,7 @@ from uuid import UUID
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, Response
+from fastapi.staticfiles import StaticFiles
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, Histogram, generate_latest
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -62,6 +63,7 @@ async def startup(app):
 
 
 app = FastAPI(title="Кредитный скоринг", version="2.0", lifespan=startup)
+app.mount("/static", StaticFiles(directory="scoring/static"), name="static")
 
 
 @app.middleware("http")
@@ -96,8 +98,7 @@ def readiness():
     return {"model_version": VERSION, "features": len(app.state.context["features"]), "ready": True}
 
 
-@app.post("/predict")
-def predict(application: Application):
+def calculate_risk(application: Application):
     transactions = pd.DataFrame([row.model_dump() for row in application.transactions])
     transactions["app_id"] = application.app_id
     transactions["amnt"] = transactions.amnt.astype(float)
@@ -105,12 +106,27 @@ def predict(application: Application):
     features = calculate_features(transactions, context)
     probability = float(score(app.state.model, features)[0])
     threshold = context["threshold"]
-    records = json.loads(features.to_json(orient="records"))
-    prediction_id = storage.save_predictions(records, [probability], threshold, VERSION)[0]
-    return {
-        "prediction_id": prediction_id, "app_id": application.app_id, "model_version": VERSION,
+    result = {
+        "app_id": application.app_id, "model_version": VERSION,
         "default_probability": probability, "threshold": threshold, "risk_class": int(probability >= threshold)
     }
+    return result, features
+
+
+@app.get("/example/preview")
+def preview_example():
+    """Показать расчёт на учебном примере без записи в журнал прогнозов."""
+    application = Application.model_validate(example())
+    result, _ = calculate_risk(application)
+    return {"application": application.model_dump(), "prediction": result}
+
+
+@app.post("/predict")
+def predict(application: Application):
+    result, features = calculate_risk(application)
+    records = json.loads(features.to_json(orient="records"))
+    prediction_id = storage.save_predictions(records, [result["default_probability"]], result["threshold"], VERSION)[0]
+    return {"prediction_id": prediction_id, **result}
 
 
 @app.post("/feedback")

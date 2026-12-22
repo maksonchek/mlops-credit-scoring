@@ -1,0 +1,166 @@
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+:root {
+  --ink: #17191d;
+  --blue: #133acc;
+  --red: #bd361e;
+  --line: #c4c6c7;
+  --mute: #565c65;
+  --serif: Georgia, "Times New Roman", serif;
+  --code: 15px/1.53 Consolas, "Liberation Mono", monospace;
+  --gap: clamp(20px, 2.45vw, 38px);
+  --control: 46px;
+}
+body { margin: 0; color: var(--ink); background: #fcfcfa; font: 16px/1.4 Arial, sans-serif }
+main { width: min(94%, 1360px); margin: 0 auto; padding: 3vh 0 16px }
+h1, h2, p, pre { margin: 0 }
+h1, h2, strong { font-family: var(--serif); line-height: 1.08; letter-spacing: -.035em }
+h1 { font-size: clamp(42px, 5vw, 76px) }
+h2 { font-size: clamp(28px, 2.5vw, 38px) }
+header, nav, .toolbar, .actions, .verdict { display: flex; align-items: center }
+header { gap: 20px; justify-content: space-between; padding-bottom: 2.9vh }
+nav { gap: clamp(18px, 2.15vw, 34px) }
+nav a, .link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px }
+nav a { font: bold 19px var(--serif); color: inherit }
+a:hover, .link:hover, #copy:hover { color: var(--blue) }
+button, select { font: inherit; color: inherit; cursor: pointer; border-radius: 2px; background: transparent }
+button { border: 0; padding: 0 }
+button:disabled, select:disabled { opacity: .48; cursor: default }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px }
+.caption { display: block; font: bold 13px/1.2 Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase }
+
+/* Результат и порог на одной шкале */
+.summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.7fr minmax(0, .9fr);
+  border-block: 1px solid #47494c;
+  padding: clamp(18px, 3.2vh, 32px) 0;
+  align-items: stretch;
+}
+.summary strong { font-size: clamp(48px, 5.2vw, 78px); font-weight: 500; font-variant-numeric: lining-nums }
+.summary #risk.long { font-size: clamp(36px, 4vw, 60px) }
+.scale.pending #range, .scale.pending #marker { visibility: hidden }
+#risk { color: var(--blue); display: block; margin-top: 10px; white-space: nowrap }
+.classification { grid-column: 3; border-left: 1px solid var(--line); padding-left: var(--gap) }
+.verdict { gap: clamp(14px, 1.4vw, 22px); margin-top: 10px }
+#decision { max-width: 6em; font: bold clamp(18px, 1.7vw, 24px)/1.1 var(--serif) }
+#risk-class:not(:empty) + #decision { border-left: 1px solid var(--line); padding-left: clamp(14px, 1.4vw, 22px) }
+.scale { border-left: 1px solid var(--line); display: grid; align-items: center; padding: 10px calc(var(--gap) + 10px) 0 }
+.axis { position: relative; height: 2px; background: #a4acbf }
+#range { width: var(--score); height: 100%; background: var(--blue) }
+.tick { position: absolute; top: 0; width: 1px; height: 7px; background: #6a7180 }
+.tick span { position: absolute; top: 12px; transform: translateX(-50%); font-size: 13px; white-space: nowrap }
+#cutoff, #marker { position: absolute; top: 50%; transform: translate(-50%,-50%) }
+#cutoff { left: var(--cutoff); top: -4px; background: var(--red); width: 2px; height: 26px }
+#marker { left: var(--score); background: var(--blue); width: 16px; height: 16px; border-radius: 50%; box-shadow: 0 0 0 2px white }
+#threshold, #score { position: absolute; left: 50%; transform: translateX(-50%); font-size: 15px; font-weight: 600; white-space: nowrap }
+#threshold { bottom: 28px; color: var(--red) }
+#score { bottom: 28px; color: var(--blue) }
+
+/* Запрос и ответ */
+.workspace { display: grid; grid-template-columns: 1fr 1fr; margin-top: var(--gap) }
+article { min-width: 0 }
+.request { padding-right: var(--gap); border-right: 1px solid var(--line) }
+.response { display: flex; flex-direction: column; padding-left: var(--gap) }
+.toolbar { min-height: 42px; margin-bottom: 18px; gap: 18px }
+.toolbar h2 { margin-right: auto }
+.link, .hint, #receipt, summary { font-size: 14px }
+.hint { color: var(--mute) }
+#status, #receipt { color: #17613c }
+#status { font: bold 15px Consolas, monospace }
+#copy { border-left: 1px solid var(--line); padding: 3px 4px 3px 18px; display: flex }
+.editor { display: grid; grid-template-columns: 3em 1fr; border: 1px solid #b1b5b9; background: white; font: var(--code); min-width: 0 }
+.request .editor { height: clamp(292px, 38vh, 440px) }
+.editor:focus-within { outline: 2px solid var(--blue); outline-offset: -1px }
+pre, textarea { font: var(--code); tab-size: 2; font-variant-ligatures: none }
+.editor pre, textarea { border: 0; padding: 14px; outline: none; white-space: pre; overflow-wrap: normal }
+.numbers { overflow: hidden; background: #f6f6f3; color: #71757c; text-align: right; border-right: 1px solid #e1e2e2 !important; user-select: none }
+.editable { position: relative; min-width: 0; overflow: hidden }
+#highlight, textarea { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; overflow: auto; scrollbar-gutter: stable }
+#highlight { pointer-events: none; scrollbar-color: transparent transparent }
+textarea { resize: none; color: transparent; background: transparent; caret-color: var(--ink) }
+textarea::selection { color: transparent; background: #648def42 }
+#output { overflow: auto; min-width: 0; max-height: 255px }
+#output-lines { max-height: 255px }
+.key { color: #153eca }
+.value { color: #785025 }
+.actions { gap: 16px; flex-wrap: wrap }
+.request .actions { margin-top: 18px }
+.primary, #feedback, select { min-height: var(--control); padding: 0 22px; border: 1px solid var(--ink) }
+.primary, #feedback { font: bold 20px var(--serif) }
+.primary { padding-inline: 32px; color: white; background: var(--blue); border-color: var(--blue) }
+.primary:enabled:hover { background: #072594 }
+#feedback:enabled:hover { color: white; background: var(--ink) }
+#message { margin: 12px 0 18px }
+#message.error, #status.error, #receipt.error { color: #aa2c1b }
+#outcome { margin-top: auto; border-top: 1px solid var(--line); padding-top: 18px }
+#outcome .actions { margin-top: 14px }
+select { padding-inline: 12px; background: white; flex: 1; min-width: 0 }
+#receipt:not(:empty), details { margin-top: 10px }
+summary { cursor: pointer }
+#feedback-json { padding: 10px 0; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere }
+footer { margin-top: var(--gap); border-top: 1px solid var(--line); padding-top: 15px; font-size: 14px; color: var(--mute) }
+
+@media (max-width: 1130px) {
+  :root { --code: 14px/1.5 Consolas, "Liberation Mono", monospace }
+  .summary { grid-template-columns: 1fr 2.2fr 1fr }
+  .toolbar { gap: 12px }
+  .link { font-size: 13px }
+  .editor pre, textarea { padding: 12px 10px }
+  .tick:nth-child(even) span { display: none }
+}
+@media (max-width: 1260px) {
+  #output { white-space: pre-wrap; overflow-wrap: anywhere }
+  #output-lines { display: none }
+  .response .editor { display: block }
+}
+@media (max-width: 940px) {
+  header { align-items: start; flex-direction: column; gap: 14px; padding-bottom: 22px }
+  .summary { grid-template-columns: 1fr 1fr; gap: 0; padding-bottom: 10px }
+  .classification { grid-column: 2; padding-left: 30px }
+  .scale { grid-area: 2 / 1 / 3 / 3; border: 0; padding: 0 18px; height: 108px; margin-top: 10px }
+  .workspace { grid-template-columns: 1fr; gap: 26px }
+  .request { padding-right: 0; border-right: none }
+  .response { padding-left: 0 }
+  .request .editor { height: 285px }
+}
+@media (max-width: 760px) {
+  main { width: 92%; padding-top: 20px }
+  h1 { font-size: clamp(26px, 8.6vw, 48px) }
+  nav { gap: 22px }
+  nav a { font-size: 17px }
+  .caption { font-size: 11px }
+  .summary strong { font-size: clamp(34px, 10vw, 48px) }
+  .summary #risk.long { font-size: clamp(26px, 7.8vw, 42px) }
+  .classification { padding-left: 14px }
+  #decision { font-size: 16px }
+  #score { display: none }
+  #threshold { bottom: 27px; font-size: 13px }
+  .toolbar { flex-wrap: wrap; margin-bottom: 12px }
+  .toolbar h2 { font-size: 25px }
+  .link { padding-block: 8px }
+  .editor { grid-template-columns: 2.5em 1fr }
+  textarea, #highlight, #input-lines { font-size: 16px }
+  .actions { gap: 10px }
+  .primary, #feedback { font-size: 18px; padding-inline: 15px }
+  .hint { font-size: 13px }
+  .tick span { font-size: 12px }
+}
+@media (max-width: 374px) {
+  nav { width: 100%; gap: 8px; justify-content: space-between }
+  nav a { font-size: 15px }
+  .request .toolbar h2 { width: 100% }
+  .request .toolbar { justify-content: space-between }
+  .response .toolbar { gap: 8px }
+  #copy { padding-left: 10px }
+  #request-info, #input-lines { display: none }
+  .request .editor { grid-template-columns: 1fr }
+  textarea, #highlight { font-size: 15px; padding-inline: 5px }
+  .verdict { gap: 8px }
+  #risk-class:not(:empty) + #decision { padding-left: 8px }
+  #feedback { padding-inline: 8px }
+}
+@media (forced-colors: active) {
+  #highlight { display: none }
+  textarea { color: CanvasText }
+}

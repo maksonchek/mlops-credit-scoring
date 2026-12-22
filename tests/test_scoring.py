@@ -61,6 +61,22 @@ def test_invalid_input():
             assert client.post("/predict", json=EXAMPLE | changes).status_code == 422
 
 
+def test_example_preview_does_not_log_predictions(monkeypatch):
+    def reject_write(*args):
+        pytest.fail("Просмотр примера не должен создавать запись в базе")
+
+    monkeypatch.setattr("scoring.storage.save_predictions", reject_write)
+    with TestClient(app) as client:
+        for path in ("/", "/static/scoring.js", "/static/scoring.css"):
+            assert client.get(path).status_code == 200
+        preview = client.get("/example/preview").json()
+        assert preview["application"] == EXAMPLE
+        assert "prediction_id" not in preview["prediction"]
+        rows = pd.DataFrame(EXAMPLE["transactions"]).assign(app_id=101)
+        expected = score(app.state.model, calculate_features(rows, app.state.context))[0]
+        assert preview["prediction"]["default_probability"] == pytest.approx(expected)
+
+
 def test_api_and_feedback():
     with TestClient(app) as client:
         assert client.get("/ready").json()["ready"]

@@ -1,72 +1,98 @@
 <!doctype html>
 <html lang="ru">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Кредитный скоринг | Alfa-Battle</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#162338;font:16px/1.5 system-ui,sans-serif}
-main{max-width:1060px;margin:auto;padding:36px 22px}nav,header,section,.row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-header,.row{justify-content:space-between}header{padding-bottom:22px;border-bottom:1px solid #d6dfe7}a{color:#006755}
-h1{font-size:clamp(30px,5vw,46px);margin:32px 0 0;letter-spacing:-.04em}h2{font-size:21px;margin:0 0 14px}
-p{margin:8px 0 20px;color:#516275}section{align-items:stretch}article{flex:1 1 350px;background:white;border-radius:16px;padding:24px;border:1px solid #dee4eb;min-width:0}
-textarea{width:100%;height:278px;padding:12px;border:1px solid #d6dfe7;border-radius:9px;background:#f8fafc;color:#163754;font:14px/1.5 monospace}
-button,select{margin-top:14px;padding:10px 14px;background:#006755;color:white;border:0;border-radius:8px;cursor:pointer;font:inherit}
-select{background:#edf1f5;color:inherit}button:disabled{opacity:.5;cursor:default}
-strong{font-size:46px;color:#006755}code{color:#506077;overflow-wrap:anywhere}#notice{color:#7d421d}#version{color:#006755}
-</style>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Кредитный скоринг</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath stroke='%23133acc' stroke-width='3' d='M1 17H30'/%3E%3Cpath stroke='%23bd361e' stroke-width='3' d='M10 6V25'/%3E%3Ccircle cx='23' cy='17' r='6' fill='%23133acc'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/scoring.css">
+  <script src="/static/scoring.js" defer></script>
+</head>
+<body>
 <main>
-<header><b>Alfa-Battle &nbsp; / &nbsp; CatBoost</b><nav><a href="/docs">API</a><a href="http://127.0.0.1:5000">MLflow</a><a href="http://127.0.0.1:3000">Grafana</a><a href="/report">Evidently</a></nav></header>
-<h1>Кредитный скоринг</h1>
-<p>Модель оценивает риск дефолта по истории операций. В примере используются условные данные.</p>
-<section>
-<article><h2>История операций</h2>
-<textarea id="payload" aria-label="Заявка в JSON" spellcheck="false"></textarea>
-<div class="row"><button id="submit">Получить прогноз</button><button id="reset">Вернуть пример</button></div></article>
-<article><div class="row"><h2>Оценка риска</h2><b id="version"></b></div>
-<strong id="risk">...</strong><p id="decision">Отправьте заявку, чтобы сравнить оценку с порогом.</p>
-<code id="identifier"></code>
-<h2 style="margin-top:26px">Фактический исход</h2>
-<select id="label" aria-label="Исход"><option value="0">Без дефолта</option><option value="1">Дефолт</option></select>
-<button id="feedback" disabled>Сохранить</button>
-<p id="notice" role="status"></p></article>
-</section>
-<p>Полный отчёт Evidently появится после запуска проверки данных. В учебном примере класс риска не определяет решение о выдаче кредита.</p>
+  <header>
+    <h1>Кредитный скоринг</h1>
+    <nav aria-label="Инструменты">
+      <a href="/docs" target="_blank" rel="noopener">API</a>
+      <a href="http://127.0.0.1:5000" target="_blank" rel="noopener">MLflow</a>
+      <a href="http://127.0.0.1:3000/d/credit-risk" target="_blank" rel="noopener">Grafana</a>
+      <a href="/report" target="_blank" rel="noopener">Evidently</a>
+    </nav>
+  </header>
+
+  <section class="summary" aria-label="Прогноз" aria-live="polite">
+    <div>
+      <h2 class="caption">Риск дефолта</h2>
+      <strong id="risk">...</strong>
+    </div>
+    <div class="scale" id="scale" hidden>
+      <div class="axis">
+        <div id="range"></div>
+        <div id="ticks" aria-hidden="true"></div>
+        <div id="cutoff"><span id="threshold"></span></div>
+        <div id="marker"><span id="score"></span></div>
+      </div>
+    </div>
+    <div class="classification">
+      <h2 class="caption">Класс риска</h2>
+      <div class="verdict"><strong id="risk-class"></strong><span id="decision"></span></div>
+    </div>
+  </section>
+
+  <section class="workspace" aria-label="Проверка модели">
+    <article class="request">
+      <div class="toolbar">
+        <h2>Заявка</h2>
+        <button id="format" class="link">Форматировать</button>
+        <button id="reset" class="link">Вернуть пример</button>
+      </div>
+      <div class="editor">
+        <pre class="numbers" id="input-lines" aria-hidden="true"></pre>
+        <div class="editable">
+          <pre id="highlight" aria-hidden="true"></pre>
+          <textarea id="payload" aria-label="Заявка в JSON" wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off"></textarea>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="submit" class="primary" disabled>Рассчитать риск</button>
+        <span class="hint" id="request-info"></span>
+      </div>
+    </article>
+
+    <article class="response">
+      <div class="toolbar">
+        <h2>Ответ модели</h2>
+        <span id="status" role="status"></span>
+        <button id="copy" aria-label="Скопировать ответ JSON" title="Скопировать ответ JSON" disabled>
+          <svg width="20" height="21" viewBox="0 0 20 21" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <rect x="2" y="6" width="12" height="13" rx="1.5"/>
+            <path d="M6 4V3a1.5 1.5 0 0 1 1.5-1.5H17A1.5 1.5 0 0 1 18.5 3v10a1.5 1.5 0 0 1-1.5 1.5h-1"/>
+          </svg>
+        </button>
+      </div>
+      <div class="editor">
+        <pre class="numbers" id="output-lines" aria-hidden="true"></pre>
+        <pre id="output" tabindex="0" aria-label="Ответ JSON"></pre>
+      </div>
+      <p class="hint" id="message" role="status"></p>
+      <form id="outcome">
+        <label class="caption" for="label">Фактический исход</label>
+        <div class="actions">
+          <select id="label" disabled>
+            <option value="0">Без дефолта</option>
+            <option value="1">Дефолт</option>
+          </select>
+          <button type="submit" id="feedback" disabled>Сохранить</button>
+        </div>
+        <p id="receipt" role="status"></p>
+        <details id="feedback-details" hidden>
+          <summary>Ответ сервиса</summary>
+          <pre id="feedback-json"></pre>
+        </details>
+      </form>
+    </article>
+  </section>
+  <footer>Модель оценивает риск по истории операций. Класс риска не определяет решение о выдаче кредита.</footer>
 </main>
-<script>
-const el = id => document.getElementById(id);
-let predictionId;
-const percent = n => (100*n).toFixed(3).replace(".",",")+" %";
-async function request(path, data) {
-  const options = data === undefined ? {} : {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data)};
-  const response = await fetch(path, options);
-  if (!response.ok) throw Error("Ошибка " + response.status + ". Проверьте поля и доступность сервиса.");
-  return response.json();
-}
-async function loadExample(){
-  el("payload").value = JSON.stringify(await request("/example"), null, 2);
-  el("version").textContent = (await request("/ready")).model_version;
-}
-el("reset").onclick = loadExample;
-el("submit").onclick = async () => {
-  el("notice").textContent = "";
-  el("feedback").disabled = true;
-  try {
-    const result = await request("/predict", JSON.parse(el("payload").value));
-    predictionId = result.prediction_id;
-    el("version").textContent = result.model_version;
-    el("risk").textContent = percent(result.default_probability);
-    el("decision").textContent = "Порог " + percent(result.threshold) + ". Класс риска " + result.risk_class + ".";
-    el("identifier").textContent = predictionId;
-    el("feedback").disabled = false;
-  } catch (error) {el("notice").textContent = error.message}
-};
-el("feedback").onclick = async () => {
-  try {
-    await request("/feedback", {prediction_id:predictionId, defaulted:Number(el("label").value)});
-    el("feedback").disabled = true;
-    el("notice").textContent = "Исход сохранён.";
-  } catch (error) {el("notice").textContent = error.message}
-};
-loadExample();
-</script>
+</body>
 </html>
